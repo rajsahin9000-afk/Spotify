@@ -1,0 +1,62 @@
+<!--
+  SETUP (one time):
+  1. GitHub repo "Spotify" (user rajsahin9000-afk) -> put this file in the ROOT as p.html
+  2. Repo -> Settings -> Pages -> Source: "Deploy from a branch" -> Branch: main, folder: / (root) -> Save
+  3. Wait 1-2 minutes. Link: https://rajsahin9000-afk.github.io/Spotify/p.html?id=...
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open playlist</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#121212;color:#fff;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;
+       display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  .card{max-width:360px;width:100%}
+  .logo{width:72px;height:72px;border-radius:50%;background:#1db954;margin:0 auto 20px;
+        display:flex;align-items:center;justify-content:center;font-size:36px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{color:#b3b3b3;font-size:14px;margin:0 0 24px;line-height:1.5}
+  a.btn{display:block;background:#1db954;color:#000;font-weight:700;text-decoration:none;
+        padding:15px 24px;border-radius:999px;font-size:16px}
+  small{display:block;margin-top:18px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">&#9835;</div>
+  <h1>Playlist</h1>
+  <p id="msg">Opening in the app...</p>
+  <a class="btn" id="open" href="#">Open in app</a>
+  <small id="hint">If nothing happens, install the app first and tap the button again.</small>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var id = q.get("id");
+  var d = q.get("d");
+  if (!d && location.hash.indexOf("d=") >= 0) {
+    d = location.hash.substring(location.hash.indexOf("d=") + 2);
+  }
+  var query = id ? "id=" + encodeURIComponent(id) : (d ? "d=" + d : "");
+  var btn = document.getElementById("open");
+  var msg = document.getElementById("msg");
+  if (!query) {
+    msg.textContent = "This playlist link is not valid.";
+    btn.style.display = "none";
+    document.getElementById("hint").style.display = "none";
+    return;
+  }
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var url = isAndroid
+    ? "intent://playlist?" + query + "#Intent;scheme=spotifymani;package=com.spotify.mani;end"
+    : "spotifymani://playlist?" + query;
+  btn.href = url;
+  setTimeout(function () { location.href = url; }, 400);
+  setTimeout(function () { msg.textContent = "Tap the button to open this playlist."; }, 1800);
+})();
+</script>
+</body>
+</html>
